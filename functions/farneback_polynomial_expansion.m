@@ -127,9 +127,10 @@ var_x2 = s_x4g / s_g;  % E[x^4]
 
 % Linear coefficients (gradient approximation)
 % b1 = df/dx, b2 = df/dy
-% Using weighted least squares with polynomial basis
-b1 = r2 / var_x;
-b2 = r3 / var_x;
+% r3 captures X-gradient (xg applied along rows), r2 captures Y-gradient (xg applied along columns)
+% The sign is negated because convolution with antisymmetric kernel gives opposite sign
+b1 = -r3 / var_x;  % df/dx from r3
+b2 = -r2 / var_x;  % df/dy from r2
 
 % Quadratic coefficients
 % A11 = (1/2) * d^2f/dx^2
@@ -142,8 +143,9 @@ b2 = r3 / var_x;
 
 % Compute the quadratic terms
 % Using the relation: x^2 * f integrated gives us info about curvature
-A11 = (r4 - r1 * var_x) / (var_x2 - var_x^2);
-A22 = (r5 - r1 * var_x) / (var_x2 - var_x^2);
+% r5 captures X^2 weighted sum (xxg applied along rows), r4 captures Y^2 weighted sum
+A11 = (r5 - r1 * var_x) / (var_x2 - var_x^2);  % d²f/dx² from r5
+A22 = (r4 - r1 * var_x) / (var_x2 - var_x^2);  % d²f/dy² from r4
 A12 = r6 / (var_x^2);
 
 % Scale factors to match Farneback's formulation
